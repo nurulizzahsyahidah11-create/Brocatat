@@ -1,0 +1,44 @@
+<resources>
+    <string name="app_name">BryoCatat</string>
+
+    <!-- Navigation Tabs -->
+    <string name="tab_chat">Tanya Bryo</string>
+    <string name="tab_morphology">Morfologi</string>
+    <string name="tab_web">Web</string>
+
+    <!-- Web Portal -->
+    <string name="web_portal_title">Portal bryocatat</string>
+    <string name="web_portal_url">https://s.id/bryocatat</string>
+    <string name="web_back_cd">Halaman sebelumnya</string>
+    <string name="web_refresh_cd">Muat ulang halaman web</string>
+    <string name="web_open_browser_cd">Buka di browser eksternal</string>
+    <string name="web_load_error">Halaman website tidak dapat dimuat saat ini. Periksa koneksi internet atau buka langsung di browser.</string>
+    <string name="web_open_in_browser">Buka di Browser</string>
+
+    <!-- Chat Header & Welcome -->
+    <string name="bryo_assistant_title">Bryo • Asisten Lumut</string>
+    <string name="bryo_assistant_subtitle">Ahli Bryophyta &amp; Morfologi Lumut • bryocatat</string>
+    <string name="bryo_welcome_badge">bryocatat • Gemini AI</string>
+    <string name="bryo_welcome_title">Selamat datang di Laboratorium Lumut</string>
+    <string name="bryo_welcome_body">Tanyakan apa saja seputar Bryophyta, klasifikasi lumut daun, hati, dan tanduk, anatomi gametofit &amp; sporofit, serta ekologi lumut. Anda juga dapat melampirkan foto spesimen!</string>
+    <string name="bryo_starter_section_title">Mulai eksplorasi ilmiah</string>
+    <string name="new_chat_cd">Mulai obrolan baru</string>
+
+    <!-- Chat Composer & Actions -->
+    <string name="chat_input_placeholder">Tanya Bryo tentang lumut, morfologi, atau taksonomi…</string>
+    <string name="pick_photo_cd">Lampirkan foto spesimen lumut</string>
+    <string name="remove_photo_cd">Hapus foto terlampir</string>
+    <string name="send_message_cd">Kirim pertanyaan ke Bryo</string>
+    <string name="copy_message_cd">Salin jawaban Bryo</string>
+    <string name="copied_snackbar">Jawaban disalin ke papan klip</string>
+    <string name="bryo_avatar_cd">Avatar Bryo Asisten Lumut</string>
+    <string name="hero_banner_cd">Ilustrasi botani lumut bryocatat</string>
+    <string name="attached_specimen_cd">Foto spesimen lumut terlampir</string>
+    <string name="bryo_thinking_label">Bryo sedang menelaah literatur…</string>
+    <string name="retry_action">Coba Lagi</string>
+
+    <!-- Morphology Tab -->
+    <string name="morphology_header_title">Atlas Morfologi &amp; Taksonomi</string>
+    <string name="morphology_header_subtitle">Kenali struktur diagnostik gametofit dan sporofit Bryophyta sebelum mencatat spesimen di lapangan.</string>
+    <string name="discuss_with_bryo">Diskusikan dengan Bryo</string>
+</resources>

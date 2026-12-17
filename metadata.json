@@ -1,0 +1,6 @@
+{
+  "name": "BryoCatat",
+  "description": "Asisten ilmiah ahli Bryophyta (lumut), morfologi, biologi, dan taksonomi untuk platform bryocatat yang ditenagai Gemini AI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
