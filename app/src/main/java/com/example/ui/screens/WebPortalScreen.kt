@@ -1,12 +1,14 @@
 package com.example.ui.screens
 
 import android.annotation.SuppressLint
+import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
+import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
@@ -15,6 +17,9 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,9 +36,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.CameraAlt
+import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.WifiOff
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -59,14 +67,19 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.FileProvider
 import com.example.R
 import com.example.ui.components.BryoBrandHeader
 import kotlinx.coroutines.delay
+import java.io.File
 
 private const val BRYOCATAT_WEB_URL = "https://s.id/bryocatat"
 
 private class WebViewHolder {
     var instance: WebView? = null
+    var filePathCallback: ValueCallback<Array<Uri>>? = null
+    var pendingCameraUri: Uri? = null
+    var allowMultipleFiles: Boolean = false
 }
 
 @SuppressLint("SetJavaScriptEnabled")
@@ -81,7 +94,40 @@ fun WebPortalScreen(
     var hasLoadError by remember { mutableStateOf(false) }
     var canGoBack by remember { mutableStateOf(false) }
     var currentUrl by remember { mutableStateOf(BRYOCATAT_WEB_URL) }
+    var showPhotoSourceDialog by remember { mutableStateOf(false) }
     val webViewHolder = remember { WebViewHolder() }
+
+    fun deliverFileResult(uris: Array<Uri>?) {
+        webViewHolder.filePathCallback?.onReceiveValue(uris)
+        webViewHolder.filePathCallback = null
+        webViewHolder.pendingCameraUri = null
+    }
+
+    val singlePhotoLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri: Uri? ->
+        deliverFileResult(if (uri != null) arrayOf(uri) else null)
+    }
+
+    val multiPhotoLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickMultipleVisualMedia()
+    ) { uris: List<Uri> ->
+        deliverFileResult(if (uris.isNotEmpty()) uris.toTypedArray() else null)
+    }
+
+    val cameraLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicture()
+    ) { success: Boolean ->
+        val captured = webViewHolder.pendingCameraUri
+        deliverFileResult(if (success && captured != null) arrayOf(captured) else null)
+    }
+
+    val genericFileLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val parsed = WebChromeClient.FileChooserParams.parseResult(result.resultCode, result.data)
+        deliverFileResult(parsed)
+    }
 
     LaunchedEffect(isLoading) {
         if (isLoading) {
@@ -185,14 +231,52 @@ fun WebPortalScreen(
                             builtInZoomControls = true
                             displayZoomControls = false
                             mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
-                            allowFileAccess = false
-                            allowContentAccess = false
+                            allowFileAccess = true
+                            allowContentAccess = true
                         }
                         CookieManager.getInstance().setAcceptCookie(true)
                         webChromeClient = object : WebChromeClient() {
                             override fun onProgressChanged(view: WebView?, newProgress: Int) {
                                 loadProgress = newProgress
                                 isLoading = newProgress < 100
+                            }
+
+                            override fun onShowFileChooser(
+                                webView: WebView?,
+                                filePathCallback: ValueCallback<Array<Uri>>?,
+                                fileChooserParams: FileChooserParams?,
+                            ): Boolean {
+                                webViewHolder.filePathCallback?.onReceiveValue(null)
+                                webViewHolder.filePathCallback = filePathCallback
+                                webViewHolder.allowMultipleFiles =
+                                    fileChooserParams?.mode == FileChooserParams.MODE_OPEN_MULTIPLE
+
+                                val acceptTypes = fileChooserParams?.acceptTypes
+                                    ?.filter { it.isNotBlank() }
+                                    .orEmpty()
+                                val wantsImages = acceptTypes.isEmpty() || acceptTypes.any { type ->
+                                    type.startsWith("image/") || type == "*/*" ||
+                                        type.contains("jpg", ignoreCase = true) ||
+                                        type.contains("jpeg", ignoreCase = true) ||
+                                        type.contains("png", ignoreCase = true) ||
+                                        type.contains("webp", ignoreCase = true)
+                                }
+
+                                if (wantsImages) {
+                                    showPhotoSourceDialog = true
+                                } else {
+                                    val intent = fileChooserParams?.createIntent()
+                                    if (intent != null) {
+                                        runCatching {
+                                            genericFileLauncher.launch(intent)
+                                        }.onFailure {
+                                            deliverFileResult(null)
+                                        }
+                                    } else {
+                                        deliverFileResult(null)
+                                    }
+                                }
+                                return true
                             }
                         }
                         webViewClient = object : WebViewClient() {
@@ -255,6 +339,7 @@ fun WebPortalScreen(
                     }
                 },
                 onRelease = { view ->
+                    deliverFileResult(null)
                     webViewHolder.instance = null
                     view.stopLoading()
                     view.destroy()
@@ -365,4 +450,98 @@ fun WebPortalScreen(
             }
         }
     }
+
+    if (showPhotoSourceDialog) {
+        AlertDialog(
+            onDismissRequest = {
+                showPhotoSourceDialog = false
+                deliverFileResult(null)
+            },
+            containerColor = MaterialTheme.colorScheme.surface,
+            title = {
+                Text(
+                    text = stringResource(R.string.web_upload_chooser_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Button(
+                        onClick = {
+                            showPhotoSourceDialog = false
+                            if (webViewHolder.allowMultipleFiles) {
+                                multiPhotoLauncher.launch(
+                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                )
+                            } else {
+                                singlePhotoLauncher.launch(
+                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                )
+                            }
+                        },
+                        shape = RoundedCornerShape(50),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .minimumInteractiveComponentSize(),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.PhotoLibrary,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(stringResource(R.string.web_upload_from_gallery))
+                    }
+
+                    OutlinedButton(
+                        onClick = {
+                            showPhotoSourceDialog = false
+                            val photoUri = createTempCameraUri(context)
+                            if (photoUri != null) {
+                                webViewHolder.pendingCameraUri = photoUri
+                                runCatching {
+                                    cameraLauncher.launch(photoUri)
+                                }.onFailure {
+                                    deliverFileResult(null)
+                                }
+                            } else {
+                                deliverFileResult(null)
+                            }
+                        },
+                        shape = RoundedCornerShape(50),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .minimumInteractiveComponentSize(),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.CameraAlt,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(stringResource(R.string.web_upload_from_camera))
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        showPhotoSourceDialog = false
+                        deliverFileResult(null)
+                    },
+                    modifier = Modifier.minimumInteractiveComponentSize(),
+                ) {
+                    Text("Batal")
+                }
+            },
+        )
+    }
 }
+
+private fun createTempCameraUri(context: Context): Uri? = runCatching {
+    val dir = File(context.cacheDir, "camera_photos").apply { mkdirs() }
+    val photoFile = File.createTempFile("bryo_${System.currentTimeMillis()}_", ".jpg", dir)
+    FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", photoFile)
+}.getOrNull()

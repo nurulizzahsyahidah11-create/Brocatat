@@ -14,6 +14,9 @@
     <string name="web_open_browser_cd">Buka di browser eksternal</string>
     <string name="web_load_error">Halaman website tidak dapat dimuat saat ini. Periksa koneksi internet atau buka langsung di browser.</string>
     <string name="web_open_in_browser">Buka di Browser</string>
+    <string name="web_upload_chooser_title">Pilih Sumber Foto</string>
+    <string name="web_upload_from_gallery">Pilih dari Galeri</string>
+    <string name="web_upload_from_camera">Ambil Foto Kamera</string>
 
     <!-- Chat Header & Welcome -->
     <string name="bryo_assistant_title">Bryo • Asisten Lumut</string>
