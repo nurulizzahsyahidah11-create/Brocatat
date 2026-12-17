@@ -49,13 +49,13 @@ fun BryoBrandHeader(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Image(
                     painter = painterResource(id = R.drawable.ic_bryocatat_logo),
                     contentDescription = stringResource(R.string.app_name),
-                    modifier = Modifier.size(34.dp),
+                    modifier = Modifier.size(32.dp),
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
@@ -89,7 +89,7 @@ fun BryoBrandHeader(
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(26.dp)
+                                    .size(24.dp)
                                     .background(MaterialTheme.colorScheme.primary, CircleShape),
                                 contentAlignment = Alignment.Center,
                             ) {
@@ -97,13 +97,13 @@ fun BryoBrandHeader(
                                     imageVector = badgeIcon,
                                     contentDescription = null,
                                     tint = Color.White,
-                                    modifier = Modifier.size(15.dp),
+                                    modifier = Modifier.size(14.dp),
                                 )
                             }
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = badgeLabel,
-                                style = MaterialTheme.typography.labelLarge,
+                                style = MaterialTheme.typography.labelLarge.copy(fontSize = 12.sp),
                                 color = MaterialTheme.colorScheme.primary,
                                 maxLines = 1,
                                 softWrap = false,

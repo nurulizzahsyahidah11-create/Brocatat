@@ -2,40 +2,132 @@
     <string name="app_name">BryoCatat</string>
 
     <!-- Navigation Tabs -->
-    <string name="tab_chat">Tanya Bryo</string>
+    <string name="tab_home">Beranda</string>
+    <string name="tab_observation">Pengamatan</string>
     <string name="tab_morphology">Morfologi</string>
-    <string name="tab_web">Web</string>
+    <string name="tab_chat">Tanya Bryo</string>
 
-    <!-- Web Portal -->
-    <string name="web_portal_title">Portal bryocatat</string>
-    <string name="web_portal_url">https://s.id/bryocatat</string>
-    <string name="web_back_cd">Halaman sebelumnya</string>
-    <string name="web_refresh_cd">Muat ulang halaman web</string>
-    <string name="web_open_browser_cd">Buka di browser eksternal</string>
-    <string name="web_load_error">Halaman website tidak dapat dimuat saat ini. Periksa koneksi internet atau buka langsung di browser.</string>
-    <string name="web_open_in_browser">Buka di Browser</string>
-    <string name="web_upload_chooser_title">Pilih Sumber Foto</string>
-    <string name="web_upload_from_gallery">Pilih dari Galeri</string>
-    <string name="web_upload_from_camera">Ambil Foto Kamera</string>
+    <!-- Home Page (Beranda - ARSIP HITAM DI ATAS HIJAU) -->
+    <string name="home_top_cta">Ruang Pengamatan</string>
+    <string name="home_hero_kicker">PLATFORM EDUKASI &amp; DOKUMENTASI ILMIAH</string>
+    <string name="home_hero_title">Arsip Hitam di Atas Hijau</string>
+    <string name="home_hero_subtitle">Membaca Rekam Jejak Pencemaran Udara Melalui Analisis Morfologi Bryophyta</string>
+    <string name="home_hero_desc">Di balik hijaunya lumut, tersimpan cerita tentang kondisi lingkungan. Melalui pengamatan karakter morfologi Bryophyta, kita berupaya memahami bagaimana perubahan lingkungan dan paparan polutan dapat tercermin pada organisme kecil yang sering terabaikan.</string>
+    <string name="home_btn_explore">Jelajahi Penelitian</string>
+    <string name="home_btn_learn">Pelajari Bryophyta</string>
+
+    <string name="home_intro_title">Ketika Lumut Menjadi Pencatat Lingkungan</string>
+    <string name="home_intro_p1">Bryophyta merupakan kelompok tumbuhan sederhana yang memiliki hubungan erat dengan kondisi lingkungan sekitarnya. Karakteristiknya yang bergantung pada kelembapan dan mampu menyerap zat dari lingkungan menjadikannya organisme yang menarik untuk dikaji dalam pemantauan kualitas udara.</string>
+    <string name="home_intro_p2">Melalui pendekatan analisis morfologi, penelitian ini berupaya mengidentifikasi karakteristik Bryophyta dan mengamati kemungkinan perubahan yang berkaitan dengan kondisi lingkungan tempat tumbuhnya.</string>
+
+    <string name="home_bryo_section_title">Mengenal Bryophyta</string>
+    <string name="home_card_a_title">A. Karakteristik Bryophyta</string>
+    <string name="home_card_a_desc">Tumbuhan perintis berukuran kecil tanpa jaringan pembuluh sejati (xilem dan floem). Tubuh utamanya berupa gametofit yang tersusun atas rizoid sebagai penambat substrat, kauloid (batang semu), serta filoid (daun semu) yang tipis dan sensitif terhadap kelembapan sekitar.</string>
+    <string name="home_card_b_title">B. Bryophyta sebagai Bioindikator</string>
+    <string name="home_card_b_desc">Karena tidak memiliki kutikula tebal dan menyerap air serta mineral langsung melalui permukaan tubuhnya, Bryophyta berpotensi mencerminkan perubahan kondisi udara dan paparan zat dari lingkungan tempat tumbuhnya.</string>
+    <string name="home_card_c_title">C. Analisis Morfologi</string>
+    <string name="home_card_c_desc">Pengamatan dilakukan dengan menelaah perubahan visual pada warna koloni, bentuk dan keutuhan daun semu, ukuran individu, serta kemunculan bagian yang pucat atau menghitam sebagai karakter morfologi lapangan.</string>
+
+    <string name="home_nav_why_moss">Mengapa Lumut</string>
+    <string name="home_nav_intro">Pengantar</string>
+    <string name="home_nav_bryophyta">Bryophyta</string>
+    <string name="home_nav_flow">Alur</string>
+    <string name="home_nav_innovation">Inovasi</string>
+    <string name="home_nav_team">Tim</string>
+
+    <string name="home_comparison_eyebrow">C — PERBANDINGAN VISUAL</string>
+    <string name="home_comparison_title">Bagaimana Kondisi Lumut di Lingkungan Berbeda?</string>
+    <string name="home_comparison_badge">ILUSTRASI VISUAL</string>
+    <string name="home_comparison_zoom_hint">Ketuk foto untuk memperbesar</string>
+    <string name="home_cat1_badge">Kategori 1</string>
+    <string name="home_cat1_title">Lingkungan dengan Kualitas Udara Relatif Baik</string>
+    <string name="home_cat1_desc">Lumut dapat menunjukkan warna hijau dan pertumbuhan yang baik ketika kondisi habitat mendukung. Namun, kondisi ini juga dipengaruhi kelembapan, cahaya, dan ketersediaan substrat alami yang sesuai.</string>
+    <string name="home_cat2_badge">Kategori 2</string>
+    <string name="home_cat2_title">Lingkungan dengan Paparan Polutan</string>
+    <string name="home_cat2_desc">Paparan polutan tertentu dapat berkaitan dengan perubahan kondisi fisiologis dan karakter morfologi lumut. Perubahan tersebut perlu diamati dan dibandingkan dengan faktor lingkungan lainnya agar interpretasi tetap cermat.</string>
+    <string name="home_cat3_badge">Kategori 3</string>
+    <string name="home_cat3_title">Lingkungan dengan Paparan Polutan Lebih Tinggi</string>
+    <string name="home_cat3_desc">Pada kondisi paparan tertentu, beberapa jenis lumut dapat menunjukkan gangguan pertumbuhan atau perubahan karakteristik. Namun, kondisi tersebut tidak dapat dijadikan bukti tunggal tingkat pencemaran udara.</string>
+
+    <string name="home_why_eyebrow">BIOINDIKATOR ALAMI</string>
+    <string name="home_why_title">Mengapa Bryophyta Dapat Menjadi Bioindikator?</string>
+    <string name="home_why_1_title">Tidak Memiliki Kutikula Sejati</string>
+    <string name="home_why_1_desc">Lumut tidak memiliki lapisan kutikula pelindung yang berkembang seperti pada banyak tumbuhan berpembuluh. Hal ini memungkinkan terjadinya interaksi langsung antara permukaan tubuh lumut dan lingkungan. [1]</string>
+    <string name="home_why_2_title">Penyerapan Langsung Melalui Permukaan</string>
+    <string name="home_why_2_desc">Tanpa sistem akar dan pembuluh sejati (xilem-floem), lumut menyerap air, ion mineral, dan partikel udara secara langsung melalui permukaan tubuh gametofitnya. [2]</string>
+    <string name="home_why_3_title">Respons Morfologi yang Teramati</string>
+    <string name="home_why_3_desc">Perubahan pigmen daun semu (klorosis), kemunculan bercak gelap (nekrosis), serta kondisi koloni lumut memberikan petunjuk awal karakter lingkungan ketika dikaji bersama faktor habitat. [3]</string>
+    <string name="home_why_4_title">Menetap di Beragam Substrat Perkotaan</string>
+    <string name="home_why_4_desc">Lumut tumbuh menempel pada dinding, batu, tanah, dan kulit pohon di berbagai lokasi sehingga memudahkan pembandingan karakteristik antarwilayah.</string>
+    <string name="home_why_footnotes">[1] Ketiadaan lapisan kutikula tebal membuat gametofit berinteraksi langsung dengan deposisi atmosfer.\n[2] Absorpsi permukaan tanpa pembuluh sejati menyebabkan zat terlarut masuk secara langsung ke sel.\n[3] Gejala visual klorosis dan nekrosis dianalisis sebagai indikator awal bersama parameter lingkungan.</string>
+
+    <string name="home_goals_title">Mengapa Penelitian Ini Dilakukan?</string>
+    <string name="home_goal_1">Mengenali karakteristik morfologi Bryophyta pada lingkungan yang berbeda.</string>
+    <string name="home_goal_2">Mengkaji potensi Bryophyta sebagai bioindikator pencemaran udara.</string>
+    <string name="home_goal_3">Mendokumentasikan hasil pengamatan sebagai informasi pendukung pemantauan lingkungan.</string>
+
+    <string name="home_flow_title">Alur Penelitian</string>
+
+    <string name="home_innovation_eyebrow">INOVASI DIGITAL</string>
+    <string name="home_innovation_title">Dari Pengamatan Lapangan ke Dokumentasi Terstruktur</string>
+    <string name="home_innovation_subtitle">Platform bryocatat menghubungkan kajian morfologi Bryophyta dengan pencatatan digital lapangan agar data lebih rapi, mudah dibandingkan, dan siap dipelajari.</string>
+    <string name="home_innovation_1_title">Pencatatan Morfologi Lapangan Digital</string>
+    <string name="home_innovation_1_desc">Catat lokasi, waktu, identifikasi spesies Bryophyta, foto makro, serta 5 parameter morfologi dalam satu ruang pengamatan terstruktur.</string>
+    <string name="home_innovation_2_title">Analisis Visual Berbantuan AI &amp; Indikator</string>
+    <string name="home_innovation_2_desc">Mempermudah pembacaan indikasi klorosis, nekrosis, dan klasifikasi 3 zona kualitas udara beserta panduan ilmiah SO₂ dan Pb.</string>
+    <string name="home_innovation_3_title">Rekam Jejak &amp; Komparasi Antarlokasi</string>
+    <string name="home_innovation_3_desc">Menyimpan riwayat pengamatan, foto dokumentasi, dan rata-rata skor antarlokasi sebagai arsip pembelajaran ilmiah.</string>
+    <string name="home_innovation_cta">Buka Ruang Pengamatan</string>
+
+    <string name="home_team_title">Di Balik Penelitian Ini</string>
+    <string name="home_team_subtitle">Kolaborasi dalam Mengungkap Cerita Lingkungan Melalui Bryophyta.</string>
+    <string name="home_team_caption">Website ini dikembangkan sebagai media informasi, dokumentasi, dan edukasi ilmiah mengenai potensi Bryophyta dalam kajian pencemaran udara.</string>
+
+    <string name="home_closing_quote">“Alam tidak selalu menyampaikan pesannya melalui suara. Terkadang, jawabannya tersembunyi pada organisme kecil yang tumbuh di antara kehidupan.”</string>
+    <string name="home_closing_cta">Mulai Menjelajahi</string>
+    <string name="home_footer_title">ARSIP HITAM DI ATAS HIJAU</string>
+    <string name="home_footer_subtitle">Membaca Rekam Jejak Pencemaran Udara Melalui Analisis Morfologi Bryophyta.</string>
+    <string name="home_footer_devs">Dikembangkan oleh:\nNurul Izzah Syahidah, Mush\'ab Ariib Al Atqo\', Renni Juniarti, dan Dedek Kurniawan.</string>
+    <string name="home_footer_copy">© 2026 – Media Informasi dan Dokumentasi Ilmiah Bryophyta.</string>
+
+    <!-- Observation Workspace (Ruang Pengamatan Matcha Pastel) -->
+    <string name="obs_badge">Ruang Pengamatan</string>
+    <string name="obs_title">Deteksi Rekam Jejak Udara Kota</string>
+    <string name="obs_subtitle">Unggah foto close-up koloni lumut untuk menganalisis indikasi klorosis dan nekrosis dengan bantuan AI.</string>
+    <string name="obs_upload_title">Unggah Foto Spesimen Lumut</string>
+    <string name="obs_upload_hint">Pilih foto lumut di dinding, batu, atau kulit pohon</string>
+    <string name="obs_pick_gallery">Pilih dari Galeri</string>
+    <string name="obs_pick_camera">Ambil Foto Kamera</string>
+    <string name="obs_location_label">Lokasi Pengamatan (Opsional)</string>
+    <string name="obs_location_placeholder">cth. Taman Kota / Tepi Jalan Raya</string>
+    <string name="obs_process_cta">🚀 PROSES DIAGNOSIS REKAM JEJAK</string>
+    <string name="obs_need_photo">Pilih atau ambil foto lumut terlebih dahulu sebelum memproses diagnosis.</string>
+    <string name="obs_processing">Bryo AI sedang memindai klorosis &amp; nekrosis…</string>
+    <string name="obs_result_title">Hasil Analisis Morfologi AI</string>
+    <string name="obs_chlorosis_label">Tingkat Klorosis (Kerusakan Pigmen)</string>
+    <string name="obs_necrosis_label">Tingkat Nekrosis (Bercak Hitam/Kematian Sel)</string>
+    <string name="obs_edu_title">Panduan Ilmiah Perubahan Fisik Lumut</string>
+    <string name="obs_edu_chlorosis">Klorosis ditandai daun semu lumut menguning atau memucat akibat paparan gas industri (SO₂) yang merusak struktur pigmen klorofil.</string>
+    <string name="obs_edu_necrosis">Nekrosis tampak sebagai bercak gosong kecokelatan hingga hitam akibat akumulasi logam berat kendaraan (Pb) yang memicu kematian sel jaringan lumut.</string>
 
     <!-- Chat Header & Welcome -->
     <string name="bryo_assistant_title">Bryo • Asisten Lumut</string>
     <string name="bryo_assistant_subtitle">Ahli Bryophyta &amp; Morfologi Lumut • bryocatat</string>
     <string name="bryo_welcome_badge">bryocatat • Gemini AI</string>
     <string name="bryo_welcome_title">Selamat datang di Laboratorium Lumut</string>
-    <string name="bryo_welcome_body">Tanyakan apa saja seputar Bryophyta, klasifikasi lumut daun, hati, dan tanduk, anatomi gametofit &amp; sporofit, serta ekologi lumut. Anda juga dapat melampirkan foto spesimen!</string>
+    <string name="bryo_welcome_body">Tanyakan apa saja seputar Bryophyta, klasifikasi lumut daun, hati, dan tanduk, ciri klorosis dan nekrosis, serta ekologi lumut. Anda juga dapat melampirkan foto spesimen!</string>
     <string name="bryo_starter_section_title">Mulai eksplorasi ilmiah</string>
     <string name="new_chat_cd">Mulai obrolan baru</string>
 
     <!-- Chat Composer & Actions -->
-    <string name="chat_input_placeholder">Tanya Bryo tentang lumut, morfologi, atau taksonomi…</string>
+    <string name="chat_input_placeholder">Tanya Bryo seputar lumut…</string>
     <string name="pick_photo_cd">Lampirkan foto spesimen lumut</string>
     <string name="remove_photo_cd">Hapus foto terlampir</string>
     <string name="send_message_cd">Kirim pertanyaan ke Bryo</string>
     <string name="copy_message_cd">Salin jawaban Bryo</string>
     <string name="copied_snackbar">Jawaban disalin ke papan klip</string>
     <string name="bryo_avatar_cd">Avatar Bryo Asisten Lumut</string>
-    <string name="hero_banner_cd">Ilustrasi botani lumut bryocatat</string>
+    <string name="hero_banner_cd">Foto makro Bryophyta Arsip Hitam di Atas Hijau</string>
     <string name="attached_specimen_cd">Foto spesimen lumut terlampir</string>
     <string name="bryo_thinking_label">Bryo sedang menelaah literatur…</string>
     <string name="retry_action">Coba Lagi</string>

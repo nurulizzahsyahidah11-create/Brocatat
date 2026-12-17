@@ -3,6 +3,7 @@ package com.example.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -14,14 +15,18 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Biotech
 import androidx.compose.material.icons.outlined.Forum
-import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.rounded.Biotech
 import androidx.compose.material.icons.rounded.Forum
-import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Science
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
@@ -34,13 +39,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.R
 import com.example.ui.screens.BryoChatScreen
+import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.MorphologyScreen
-import com.example.ui.screens.WebPortalScreen
+import com.example.ui.screens.ObservationWorkspaceScreen
 import com.example.viewmodel.BryoTab
 import com.example.viewmodel.BryoViewModel
 
@@ -54,11 +62,18 @@ private data class NavDestination(
 
 private val Destinations = listOf(
     NavDestination(
-        tab = BryoTab.WEB,
-        labelRes = R.string.tab_web,
-        selectedIcon = Icons.Rounded.Public,
-        unselectedIcon = Icons.Outlined.Public,
-        testTag = "nav_web",
+        tab = BryoTab.HOME,
+        labelRes = R.string.tab_home,
+        selectedIcon = Icons.Rounded.Home,
+        unselectedIcon = Icons.Outlined.Home,
+        testTag = "nav_home",
+    ),
+    NavDestination(
+        tab = BryoTab.OBSERVATION,
+        labelRes = R.string.tab_observation,
+        selectedIcon = Icons.Rounded.Science,
+        unselectedIcon = Icons.Outlined.Science,
+        testTag = "nav_observation",
     ),
     NavDestination(
         tab = BryoTab.MORPHOLOGY,
@@ -82,8 +97,8 @@ fun BryoCatatApp(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    BackHandler(enabled = uiState.activeTab != BryoTab.WEB) {
-        viewModel.selectTab(BryoTab.WEB)
+    BackHandler(enabled = uiState.activeTab != BryoTab.HOME) {
+        viewModel.selectTab(BryoTab.HOME)
     }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -114,7 +129,15 @@ fun BryoCatatApp(
                                         contentDescription = stringResource(dest.labelRes),
                                     )
                                 },
-                                label = { Text(stringResource(dest.labelRes)) },
+                                label = {
+                                    Text(
+                                        text = stringResource(dest.labelRes),
+                                        style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp),
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                },
                                 modifier = Modifier.testTag(dest.testTag),
                             )
                         }
@@ -129,7 +152,7 @@ fun BryoCatatApp(
                         BryoTabContent(
                             viewModel = viewModel,
                             modifier = Modifier
-                                .widthIn(max = 840.dp)
+                                .widthIn(max = 1040.dp)
                                 .fillMaxSize(),
                         )
                     }
@@ -140,8 +163,8 @@ fun BryoCatatApp(
                 contentWindowInsets = WindowInsets.safeDrawing,
                 containerColor = MaterialTheme.colorScheme.background,
                 bottomBar = {
-                    androidx.compose.foundation.layout.Column {
-                        androidx.compose.material3.HorizontalDivider(
+                    Column {
+                        HorizontalDivider(
                             thickness = 1.dp,
                             color = MaterialTheme.colorScheme.outlineVariant,
                         )
@@ -159,8 +182,16 @@ fun BryoCatatApp(
                                             contentDescription = stringResource(dest.labelRes),
                                         )
                                     },
-                                    label = { Text(stringResource(dest.labelRes)) },
-                                    colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
+                                    label = {
+                                        Text(
+                                            text = stringResource(dest.labelRes),
+                                            style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp),
+                                            maxLines = 1,
+                                            softWrap = false,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    },
+                                    colors = NavigationBarItemDefaults.colors(
                                         selectedIconColor = MaterialTheme.colorScheme.primary,
                                         selectedTextColor = MaterialTheme.colorScheme.primary,
                                         indicatorColor = MaterialTheme.colorScheme.primaryContainer,
@@ -193,13 +224,31 @@ private fun BryoTabContent(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     when (uiState.activeTab) {
-        BryoTab.CHAT -> {
-            BryoChatScreen(
+        BryoTab.HOME -> {
+            HomeScreen(
+                onOpenObservation = { viewModel.selectTab(BryoTab.OBSERVATION) },
+                onOpenChat = { viewModel.selectTab(BryoTab.CHAT) },
+                modifier = modifier,
+            )
+        }
+        BryoTab.OBSERVATION -> {
+            ObservationWorkspaceScreen(
                 uiState = uiState,
-                onSendMessage = { prompt -> viewModel.sendMessage(prompt) },
-                onAttachImage = { bitmap -> viewModel.setPendingImage(bitmap) },
-                onNewChat = { viewModel.startNewChat() },
-                onRetry = { viewModel.retryLastMessage() },
+                onSelectPhoto = { bitmap -> viewModel.setObservationImage(bitmap) },
+                onLocationChange = { loc -> viewModel.setObservationLocation(loc) },
+                onTimestampChange = { millis -> viewModel.setObservationTimestamp(millis) },
+                onSpeciesChange = { sp -> viewModel.setSelectedSpecies(sp) },
+                onColorChange = { c -> viewModel.setSelectedColor(c) },
+                onFormChange = { f -> viewModel.setSelectedForm(f) },
+                onSizeChange = { s -> viewModel.setSelectedSize(s) },
+                onTextureChange = { t -> viewModel.setSelectedTexture(t) },
+                onConditionChange = { cond -> viewModel.setSelectedCondition(cond) },
+                onNotesChange = { notes -> viewModel.setObservationNotes(notes) },
+                onProcessDiagnosis = { viewModel.processMossDiagnosis() },
+                onDeleteRecord = { id -> viewModel.deleteObservationRecord(id) },
+                onClearAllRecords = { viewModel.clearAllRecords() },
+                onLoadRecordPhoto = { path -> viewModel.loadRecordPhoto(path) },
+                onGoHome = { viewModel.selectTab(BryoTab.HOME) },
                 modifier = modifier,
             )
         }
@@ -209,8 +258,13 @@ private fun BryoTabContent(
                 modifier = modifier,
             )
         }
-        BryoTab.WEB -> {
-            WebPortalScreen(
+        BryoTab.CHAT -> {
+            BryoChatScreen(
+                uiState = uiState,
+                onSendMessage = { prompt -> viewModel.sendMessage(prompt) },
+                onAttachImage = { bitmap -> viewModel.setPendingImage(bitmap) },
+                onNewChat = { viewModel.startNewChat() },
+                onRetry = { viewModel.retryLastMessage() },
                 modifier = modifier,
             )
         }

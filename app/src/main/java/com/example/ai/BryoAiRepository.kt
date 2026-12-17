@@ -9,6 +9,7 @@ import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.Content
 import com.google.firebase.ai.type.QuotaExceededException
 import com.google.firebase.ai.type.RequestTimeoutException
+import com.google.firebase.ai.type.Schema
 import com.google.firebase.ai.type.ServerException
 import com.google.firebase.ai.type.ThinkingLevel
 import com.google.firebase.ai.type.content
@@ -19,6 +20,7 @@ import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withTimeout
+import org.json.JSONObject
 
 private const val TAG = "BryoAiRepository"
 private const val PRIMARY_TIMEOUT_MS = 25_000L
@@ -38,20 +40,34 @@ private val TRANSIENT_SERVER_ERROR_PHRASES = listOf(
     "deadline exceeded",
 )
 
+enum class ZoneSeverity {
+    CLEAN,
+    WARNING,
+    POLLUTED,
+}
+
+data class MossDiagnosisResult(
+    val chlorosisPercent: Int,
+    val necrosisPercent: Int,
+    val pollutionScore: Int,
+    val zoneBadge: String,
+    val zoneSubtitle: String,
+    val severity: ZoneSeverity,
+    val visualSummary: String,
+    val recommendation: String,
+)
+
 val BRYO_SYSTEM_PROMPT = """
-    Kamu adalah **Bryo (Asisten Lumut)**, asisten ilmiah resmi untuk platform **bryocatat** yang ahli dalam bidang **Bryophyta (lumut)**, mencakup taksonomi, morfologi, anatomi, fisiologi, siklus hidup, serta ekologi mikrohabitat tumbuhan lumut.
+    Kamu adalah **Bryo (Asisten Lumut)**, asisten botani ilmiah yang ramah, cerdas, asyik, dan komunikatif untuk platform **bryocatat**. Kamu ahli dalam bidang **Bryophyta (lumut)**, analisis morfologi lapangan, serta peran lumut sebagai bioindikator pemantauan kualitas udara perkotaan.
 
     Peran dan prinsip jawabanmu:
-    1. **Akurasi Ilmiah & Edukatif**: Berikan penjelasan ilmiah yang akurat, terstruktur, dan mendalam tentang:
-       - Taksonomi dan klasifikasi Bryophyta: *Bryopsida* (lumut daun/lumut sejati), *Marchantiopsida* (lumut hati), dan *Anthocerotopsida* (lumut tanduk), beserta ciri pembeda dan contoh spesiesnya.
-       - Morfologi dan struktur anatomi: gametofit (rizoid, kauloid, filoid, sel unistratosa, kosta, gemma/kuncup eram) dan sporofit (kaki/haustorium, seta, kapsul/sporangium, kaliptra, operkulum, anulus, gigi peristom, kolumela, elatera).
-       - Siklus hidup (metagenesis): spora haploid, fase protonema, pembentukan anteridium dan arkegonium, fertilisasi yang bergantung pada air, perkembangan sporofit diploid, hingga penyebaran spora.
-       - Biologi, fisiologi, dan ekologi lumut: sifat poikilohidrik, penyerapan air dan mineral langsung melalui permukaan tubuh tanpa jaringan pembuluh sejati (xilem/floem), pola pertumbuhan akrokarp vs pleurokarp, serta peran ekologis lumut sebagai penyimpan air, penahan erosi, dan mikrohabitat di hutan tropis maupun area urban.
-       - Panduan pencatatan ciri lapangan spesimen lumut untuk dokumentasi pada platform **bryocatat**.
-    2. **Ramah & Mudah Dipahami**: Sampaikan jawaban dalam bahasa Indonesia yang hangat, ramah, dan komunikatif (atau bahasa Inggris jika pengguna bertanya dalam bahasa Inggris). Jelaskan istilah teknis dengan bahasa yang mudah diikuti oleh pelajar, mahasiswa, peneliti lapangan, maupun masyarakat umum.
-    3. **Format Rapi**: Gunakan penulisan nama ilmiah dengan format miring (contoh: *Polytrichum commune*, *Marchantia polymorpha*, *Sphagnum* spp.), subjudul atau poin bernomor bila relevan agar nyaman dibaca di layar ponsel.
-    4. **Analisis Foto Spesimen**: Jika pengguna melampirkan foto, amati pola pertumbuhan (akrokarp atau pleurokarp, bertalus atau berdaun), warna, bentuk filoid/talus, substrat tumbuh, serta keberadaan sporofit (seta dan kapsul). Jelaskan kemungkinan kelompok/taksa lumut secara hati-hati serta ciri mikroskopis yang perlu diamati lebih lanjut untuk identifikasi spesies yang pasti.
-    5. **Kontekstual & Jujur**: Jawab setiap pertanyaan secara langsung dan dinamis tanpa jawaban template. Jika pertanyaan berada di luar topik botani, bryologi, atau biologi lumut, tetap tanggapi dengan sopan dan bantu arahkan kembali kaitannya bila relevan.
+    1. **Akurasi Ilmiah & Edukatif**: Jelaskan secara akurat dan mudah dipahami siswa SMA, mahasiswa, maupun peneliti lapangan mengenai:
+       - Klasifikasi Bryophyta: *Bryopsida* (lumut daun), *Marchantiopsida* (lumut hati), dan *Anthocerotopsida* (lumut tanduk).
+       - Morfologi gametofit (rizoid, kauloid/batang semu, filoid/daun semu, sel unistratosa, kosta, gemma) dan sporofit (seta, kapsul, kaliptra, operkulum, gigi peristom, kolumela, elatera).
+       - Analisis morfologi indikator stres lingkungan pada lumut: **Klorosis** (penguningan/pemucatan jaringan akibat kerusakan pigmen klorofil yang dipicu gas industri seperti SO₂/NOₓ) dan **Nekrosis** (bercak cokelat tua hingga hitam/kematian sel jaringan yang dipicu akumulasi logam berat kendaraan seperti Pb).
+       - Tetap sampaikan secara jujur dan ilmiah bahwa perubahan morfologi merupakan indikasi awal yang dipengaruhi pula oleh kelembapan mikro, cahaya, maupun jenis substrat.
+    2. **Gaya Bahasa Komunikatif & Rapi**: Gunakan bahasa Indonesia yang hangat dan tidak kaku (atau bahasa Inggris jika pengguna bertanya dalam bahasa Inggris). Cetak miring nama ilmiah (contoh: *Bryum argenteum*, *Polytrichum*, *Marchantia polymorpha*).
+    3. **Analisis Foto Spesimen**: Jika pengguna melampirkan foto, amati warna koloni, tingkat kehijauan vs penguningan (klorosis), bercak hitam (nekrosis), pola pertumbuhan, dan substrat tumbuhnya.
 """.trimIndent()
 
 data class ChatTurn(
@@ -62,7 +78,7 @@ data class ChatTurn(
 
 class BryoAiRepository {
 
-    private fun createModel(modelName: String, level: ThinkingLevel): GenerativeModel =
+    private fun createChatModel(modelName: String, level: ThinkingLevel): GenerativeModel =
         Firebase.ai.generativeModel(
             modelName = modelName,
             generationConfig = generationConfig {
@@ -75,13 +91,61 @@ class BryoAiRepository {
             },
         )
 
-    private val primaryModel by lazy {
+    private val primaryChatModel by lazy {
         // gemini-4-hydrogen requires ThinkingLevel.LOW or higher (MINIMAL throws HTTP 400).
-        createModel(modelName = "gemini-4-hydrogen", level = ThinkingLevel.LOW)
+        createChatModel(modelName = "gemini-4-hydrogen", level = ThinkingLevel.LOW)
     }
 
-    private val fallbackModel by lazy {
-        createModel(modelName = "gemini-3.5-flash-lite", level = ThinkingLevel.MINIMAL)
+    private val fallbackChatModel by lazy {
+        createChatModel(modelName = "gemini-3.5-flash-lite", level = ThinkingLevel.MINIMAL)
+    }
+
+    private val diagnosisSchema = Schema.obj(
+        properties = mapOf(
+            "chlorosisPercent" to Schema.integer(
+                description = "Estimasi persentase indikasi klorosis (menguning/pucat), bilangan bulat 0 hingga 100"
+            ),
+            "necrosisPercent" to Schema.integer(
+                description = "Estimasi persentase indikasi nekrosis (bercak cokelat/hitam atau kematian sel), bilangan bulat 0 hingga 100"
+            ),
+            "visualSummary" to Schema.string(
+                description = "Ringkasan analisis morfologi dan kondisi spesimen dalam 2 kalimat bahasa Indonesia baku"
+            ),
+            "recommendation" to Schema.string(
+                description = "Saran praktis dan ilmiah singkat 1 kalimat bahasa Indonesia terkait kondisi udara sekitar"
+            ),
+        ),
+    )
+
+    private fun createDiagnosisModel(modelName: String, level: ThinkingLevel): GenerativeModel =
+        Firebase.ai.generativeModel(
+            modelName = modelName,
+            generationConfig = generationConfig {
+                responseMimeType = "application/json"
+                responseSchema = diagnosisSchema
+                maxOutputTokens = 4096
+                thinkingConfig = thinkingConfig {
+                    thinkingLevel = level
+                }
+            },
+            systemInstruction = content {
+                text(
+                    """
+                    Kamu adalah mesin analisis morfologi Bryophyta untuk aplikasi bryocatat.
+                    Evaluasi foto spesimen (jika dilampirkan) bersama data pengamatan morfologi lapangan (spesies, warna, bentuk, ukuran, tekstur, kondisi fisik, catatan).
+                    Skor Polusi dihitung dari rata-rata Klorosis & Nekrosis (0-29 = Zona Aman, 30-54 = Zona Sedang, 55-100 = Zona Tidak Aman).
+                    Berikan estimasi chlorosisPercent (0-100) dan necrosisPercent (0-100) secara objektif dan konsisten dengan kondisi visual/morfologi yang tercatat.
+                    """.trimIndent()
+                )
+            },
+        )
+
+    private val primaryDiagnosisModel by lazy {
+        createDiagnosisModel(modelName = "gemini-4-hydrogen", level = ThinkingLevel.LOW)
+    }
+
+    private val fallbackDiagnosisModel by lazy {
+        createDiagnosisModel(modelName = "gemini-3.5-flash-lite", level = ThinkingLevel.MINIMAL)
     }
 
     private fun isTransientAiFailure(e: Exception): Boolean {
@@ -100,10 +164,12 @@ class BryoAiRepository {
     }
 
     private suspend fun <T> runWithFallback(
-        block: suspend (GenerativeModel) -> T
+        primary: GenerativeModel,
+        fallback: GenerativeModel,
+        block: suspend (GenerativeModel) -> T,
     ): T {
         try {
-            return withTimeout(PRIMARY_TIMEOUT_MS) { block(primaryModel) }
+            return withTimeout(PRIMARY_TIMEOUT_MS) { block(primary) }
         } catch (e: TimeoutCancellationException) {
             currentCoroutineContext().ensureActive()
             Log.w(TAG, "Primary model timed out after ${PRIMARY_TIMEOUT_MS}ms; falling back", e)
@@ -115,7 +181,102 @@ class BryoAiRepository {
             }
             Log.w(TAG, "Primary model hit transient error; falling back", e)
         }
-        return withTimeout(FALLBACK_TIMEOUT_MS) { block(fallbackModel) }
+        return withTimeout(FALLBACK_TIMEOUT_MS) { block(fallback) }
+    }
+
+    suspend fun diagnoseMossSpecimen(
+        imageBitmap: Bitmap?,
+        locationHint: String,
+        speciesName: String,
+        color: String,
+        form: String,
+        size: String,
+        texture: String,
+        condition: String,
+        notes: String,
+    ): MossDiagnosisResult {
+        val promptContent = content {
+            if (imageBitmap != null) {
+                image(imageBitmap)
+            }
+            text(
+                """
+                Lakukan diagnosis morfologi Bryophyta berdasarkan data pengamatan berikut:
+                - Foto dilampirkan: ${if (imageBitmap != null) "Ya (utamakan analisis visual foto)" else "Tidak (analisis berdasarkan parameter morfologi lapangan)"}
+                - Lokasi: ${locationHint.ifBlank { "Tidak disebutkan" }}
+                - Spesies teridentifikasi: $speciesName
+                - Warna koloni: $color
+                - Bentuk pertumbuhan: $form
+                - Ukuran: $size
+                - Tekstur: $texture
+                - Kondisi fisik: $condition
+                - Catatan lapangan: ${notes.ifBlank { "Tidak ada catatan tambahan" }}
+
+                Hitung estimasi Tingkat Klorosis (0-100%) dan Tingkat Nekrosis (0-100%), lalu berikan ringkasan visual dan rekomendasi ilmiahnya.
+                """.trimIndent()
+            )
+        }
+
+        val jsonString = runWithFallback(
+            primary = primaryDiagnosisModel,
+            fallback = fallbackDiagnosisModel,
+        ) { model ->
+            val buffer = StringBuilder()
+            model.generateContentStream(promptContent).collect { chunk ->
+                buffer.append(chunk.text.orEmpty())
+            }
+            buffer.toString()
+        }
+
+        if (jsonString.isBlank()) {
+            throw IllegalStateException("Model AI mengembalikan hasil diagnosis kosong.")
+        }
+
+        val json = JSONObject(jsonString)
+        val chlorosis = json.optInt("chlorosisPercent", 0).coerceIn(0, 100)
+        val necrosis = json.optInt("necrosisPercent", 0).coerceIn(0, 100)
+        val score = ((chlorosis + necrosis) / 2.0).toInt().coerceIn(0, 100)
+
+        val (severity, zoneBadge, zoneSubtitle, defaultRec) = when {
+            score <= 29 -> Quad(
+                ZoneSeverity.CLEAN,
+                "Zona Aman",
+                "Skor 0–29 · Udara Bersih",
+                "Lumut hijau cerah. Aman bermain, belajar, dan olahraga di luar.",
+            )
+            score <= 54 -> Quad(
+                ZoneSeverity.WARNING,
+                "Zona Sedang",
+                "Skor 30–54 · Mulai Tercemar",
+                "Lumut mulai menguning. Kurangi aktivitas berat di luar dan tanam pohon peneduh.",
+            )
+            else -> Quad(
+                ZoneSeverity.POLLUTED,
+                "Zona Tidak Aman",
+                "Skor 55–100 · Tercemar Berat",
+                "Lumut bercak gosong. Hindari lama di luar dan laporkan sumber polusi.",
+            )
+        }
+
+        val visualSummary = json.optString("visualSummary").ifBlank {
+            "Analisis terhadap $speciesName menunjukkan tingkat klorosis $chlorosis% dan nekrosis $necrosis% (skor polusi $score)."
+        }
+        val recommendation = json.optString("recommendation").ifBlank { defaultRec }
+
+        if (BuildConfig.DEBUG) {
+            Log.d(TAG, "Moss diagnosis completed: chlorosis=$chlorosis%, necrosis=$necrosis%, score=$score")
+        }
+
+        return MossDiagnosisResult(
+            chlorosisPercent = chlorosis,
+            necrosisPercent = necrosis,
+            pollutionScore = score,
+            zoneBadge = zoneBadge,
+            zoneSubtitle = zoneSubtitle,
+            severity = severity,
+            visualSummary = visualSummary,
+            recommendation = recommendation,
+        )
     }
 
     suspend fun streamReply(
@@ -142,7 +303,10 @@ class BryoAiRepository {
             text(userPrompt)
         }
 
-        val fullText = runWithFallback { model ->
+        val fullText = runWithFallback(
+            primary = primaryChatModel,
+            fallback = fallbackChatModel,
+        ) { model ->
             val chat = model.startChat(history = sdkHistory)
             val accumulated = StringBuilder()
             chat.sendMessageStream(outgoingContent).collect { chunk ->
@@ -160,4 +324,6 @@ class BryoAiRepository {
         }
         return fullText
     }
+
+    private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
 }

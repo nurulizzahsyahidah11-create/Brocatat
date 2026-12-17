@@ -14,6 +14,12 @@ val FredokaFontFamily = FontFamily(
     Font(R.font.fredoka, FontWeight.Bold),
 )
 
+val FrauncesFontFamily = FontFamily(
+    Font(R.font.fraunces, FontWeight.Normal),
+    Font(R.font.fraunces, FontWeight.SemiBold),
+    Font(R.font.fraunces, FontWeight.Bold),
+)
+
 val PlusJakartaSansFontFamily = FontFamily(
     Font(R.font.plus_jakarta_sans, FontWeight.Normal),
     Font(R.font.plus_jakarta_sans, FontWeight.Medium),

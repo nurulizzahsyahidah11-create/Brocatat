@@ -1,8 +1,7 @@
 package com.example.ui.screens
 
-import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -41,12 +40,18 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.AddPhotoAlternate
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.CameraAlt
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Forum
+import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.HorizontalDivider
@@ -64,6 +69,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -88,13 +94,15 @@ import com.example.data.StarterPrompt
 import com.example.ui.components.BryoBrandHeader
 import com.example.ui.components.MarkdownText
 import com.example.ui.components.SporeTypingIndicator
+import com.example.ui.components.createTempCameraImageUri
+import com.example.ui.components.decodeOrientedMossBitmap
+import com.example.ui.theme.FredokaFontFamily
+import com.example.ui.theme.MatchaDeep
 import com.example.ui.theme.OnlineDotGreen
 import com.example.viewmodel.AiStreamState
 import com.example.viewmodel.BryoUiState
 import com.example.viewmodel.ChatMessage
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 @Composable
 fun BryoChatScreen(
@@ -109,6 +117,8 @@ fun BryoChatScreen(
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
     var draftText by rememberSaveable { mutableStateOf("") }
+    var showPhotoSourceDialog by remember { mutableStateOf(false) }
+    var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
     val isBusy = uiState.aiState is AiStreamState.Loading || uiState.aiState is AiStreamState.Streaming
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
@@ -116,10 +126,76 @@ fun BryoChatScreen(
     ) { uri: Uri? ->
         if (uri != null) {
             scope.launch {
-                val scaledBitmap = decodeScaledBitmap(context, uri)
-                onAttachImage(scaledBitmap)
+                val scaledBitmap = decodeOrientedMossBitmap(context, uri)
+                if (scaledBitmap != null) {
+                    onAttachImage(scaledBitmap)
+                } else {
+                    Toast.makeText(context, "Gagal membaca gambar dari galeri.", Toast.LENGTH_SHORT).show()
+                }
             }
         }
+    }
+
+    val fallbackGalleryLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val uri = result.data?.data
+        if (uri != null) {
+            scope.launch {
+                val scaledBitmap = decodeOrientedMossBitmap(context, uri)
+                if (scaledBitmap != null) {
+                    onAttachImage(scaledBitmap)
+                } else {
+                    Toast.makeText(context, "Gagal membaca gambar dari perangkat.", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
+    val cameraLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicture()
+    ) { success ->
+        val uri = pendingCameraUri
+        if (success && uri != null) {
+            scope.launch {
+                val scaledBitmap = decodeOrientedMossBitmap(context, uri)
+                if (scaledBitmap != null) {
+                    onAttachImage(scaledBitmap)
+                } else {
+                    Toast.makeText(context, "Gagal memproses foto dari kamera.", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
+    fun launchGallery() {
+        runCatching {
+            photoPickerLauncher.launch(
+                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+            )
+        }.onFailure {
+            val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+                type = "image/*"
+                addCategory(Intent.CATEGORY_OPENABLE)
+            }
+            runCatching { fallbackGalleryLauncher.launch(intent) }
+                .onFailure {
+                    Toast.makeText(context, "Tidak ada aplikasi galeri untuk memilih gambar.", Toast.LENGTH_SHORT).show()
+                }
+        }
+    }
+
+    fun launchCamera() {
+        val uri = createTempCameraImageUri(context, prefix = "bryo_chat_")
+        if (uri == null) {
+            Toast.makeText(context, "Gagal menyiapkan berkas foto kamera.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        pendingCameraUri = uri
+        runCatching { cameraLauncher.launch(uri) }
+            .onFailure {
+                Toast.makeText(context, "Kamera tidak tersedia di perangkat ini.", Toast.LENGTH_SHORT).show()
+            }
     }
 
     LaunchedEffect(uiState.messages.size, uiState.messages.lastOrNull()?.text?.length) {
@@ -254,6 +330,7 @@ fun BryoChatScreen(
                         color = MaterialTheme.colorScheme.onErrorContainer,
                         modifier = Modifier.weight(1f),
                     )
+                    Spacer(modifier = Modifier.width(6.dp))
                     TextButton(
                         onClick = onRetry,
                         modifier = Modifier
@@ -266,7 +343,11 @@ fun BryoChatScreen(
                             modifier = Modifier.size(16.dp),
                         )
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(stringResource(R.string.retry_action))
+                        Text(
+                            text = stringResource(R.string.retry_action),
+                            maxLines = 1,
+                            softWrap = false,
+                        )
                     }
                 }
             }
@@ -277,16 +358,72 @@ fun BryoChatScreen(
             onDraftChange = { draftText = it },
             pendingImage = uiState.pendingImage,
             isBusy = isBusy,
-            onPickImage = {
-                photoPickerLauncher.launch(
-                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                )
-            },
+            onPickImage = { showPhotoSourceDialog = true },
             onClearImage = { onAttachImage(null) },
             onSend = {
                 val promptToSend = draftText
                 draftText = ""
                 onSendMessage(promptToSend)
+            },
+        )
+    }
+
+    if (showPhotoSourceDialog) {
+        AlertDialog(
+            onDismissRequest = { showPhotoSourceDialog = false },
+            containerColor = androidx.compose.ui.graphics.Color.White,
+            title = {
+                Text(
+                    text = "Lampirkan Foto Spesimen",
+                    style = MaterialTheme.typography.titleLarge.copy(fontFamily = FredokaFontFamily),
+                    color = MatchaDeep,
+                )
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Button(
+                        onClick = {
+                            showPhotoSourceDialog = false
+                            launchGallery()
+                        },
+                        shape = RoundedCornerShape(50),
+                        colors = ButtonDefaults.buttonColors(containerColor = MatchaDeep),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .minimumInteractiveComponentSize()
+                            .testTag("chat_pick_gallery_button"),
+                    ) {
+                        Icon(Icons.Rounded.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(stringResource(R.string.obs_pick_gallery))
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            showPhotoSourceDialog = false
+                            launchCamera()
+                        },
+                        shape = RoundedCornerShape(50),
+                        border = BorderStroke(1.dp, MatchaDeep),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MatchaDeep),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .minimumInteractiveComponentSize()
+                            .testTag("chat_pick_camera_button"),
+                    ) {
+                        Icon(Icons.Rounded.CameraAlt, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(stringResource(R.string.obs_pick_camera))
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(
+                    onClick = { showPhotoSourceDialog = false },
+                    modifier = Modifier.minimumInteractiveComponentSize(),
+                ) {
+                    Text("Batal")
+                }
             },
         )
     }
@@ -571,8 +708,8 @@ private fun ChatComposerBar(
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.Bottom,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     IconButton(
                         onClick = onPickImage,
@@ -595,10 +732,11 @@ private fun ChatComposerBar(
                             Text(
                                 text = stringResource(R.string.chat_input_placeholder),
                                 style = MaterialTheme.typography.bodyMedium,
+                                maxLines = 1,
                             )
                         },
                         maxLines = 4,
-                        shape = RoundedCornerShape(24.dp),
+                        shape = RoundedCornerShape(22.dp),
                         keyboardOptions = KeyboardOptions(
                             capitalization = KeyboardCapitalization.Sentences,
                             imeAction = ImeAction.Send,
@@ -643,22 +781,3 @@ private fun ChatComposerBar(
         }
     }
 }
-
-private suspend fun decodeScaledBitmap(context: Context, uri: Uri): Bitmap? =
-    withContext(Dispatchers.IO) {
-        runCatching {
-            val boundsOpts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            context.contentResolver.openInputStream(uri)?.use { stream ->
-                BitmapFactory.decodeStream(stream, null, boundsOpts)
-            }
-            val maxEdge = maxOf(boundsOpts.outWidth, boundsOpts.outHeight).coerceAtLeast(1)
-            var sampleSize = 1
-            while (maxEdge / sampleSize > 1024) {
-                sampleSize *= 2
-            }
-            val decodeOpts = BitmapFactory.Options().apply { inSampleSize = sampleSize }
-            context.contentResolver.openInputStream(uri)?.use { stream ->
-                BitmapFactory.decodeStream(stream, null, decodeOpts)
-            }
-        }.getOrNull()
-    }
